@@ -302,7 +302,7 @@ export default {
       chartTypes: [
         { id: 'pie', label: 'Pie Chart', icon: '🥧' },
         { id: 'bar', label: 'Bar Chart', icon: '📊' },
-        { id: 'scatter', label: 'Axis Chart', icon: '📈' },
+        // { id: 'scatter', label: 'Axis Chart', icon: '📈' },
       ],
       selectedChartType: 'pie',
       availableTags: [],
