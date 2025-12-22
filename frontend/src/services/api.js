@@ -34,9 +34,10 @@ export const tagsApi = {
 
 // Search API
 export const searchApi = {
-  byTags: (tags) => apiClient.post('/search/tags', { tags }),
+  byTags: (tags, matchAll = false) => apiClient.post('/search/tags', { tags, matchAll }),
   byName: (name) => apiClient.post('/search/names', { name }),
   semantic: (query) => apiClient.post('/search/semantic', { query }),
+  naturalLanguage: (query) => apiClient.post('/search/natural-language', { query }),
 };
 
 // Jobs API

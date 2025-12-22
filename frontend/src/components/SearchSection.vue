@@ -106,20 +106,66 @@
             No tags match "{{ tagSearchQuery }}"
           </div>
 
-          <div class="flex items-center gap-4">
-            <label class="flex items-center gap-2">
-              <input type="checkbox" v-model="matchAllTags" class="rounded" />
-              <span class="text-sm text-gray-700">Match ALL selected tags (AND)</span>
-            </label>
-          </div>
+          <!-- AND/OR Switch -->
+          <div v-if="selectedTags.length > 0" class="space-y-3">
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-medium text-gray-700">Match:</span>
+              <button
+                @click="matchAllTags = !matchAllTags"
+                :class="[
+                  'relative inline-flex items-center h-8 w-16 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2',
+                  matchAllTags ? 'bg-blue-600' : 'bg-gray-400'
+                ]"
+              >
+                <span
+                  :class="[
+                    'inline-block h-6 w-6 rounded-full bg-white shadow-lg transform transition-transform',
+                    matchAllTags ? 'translate-x-9' : 'translate-x-1'
+                  ]"
+                ></span>
+                <span
+                  :class="[
+                    'absolute left-2 text-xs font-medium',
+                    !matchAllTags ? 'text-white' : 'text-gray-400'
+                  ]"
+                >
+                  OR
+                </span>
+                <span
+                  :class="[
+                    'absolute right-2 text-xs font-medium',
+                    matchAllTags ? 'text-white' : 'text-gray-400'
+                  ]"
+                >
+                  AND
+                </span>
+              </button>
+            </div>
 
-          <div v-if="selectedTags.length > 0 && loading" class="flex items-center gap-2 text-blue-600">
-            <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
-            <span class="text-sm">Searching {{ selectedTags.length }} tags...</span>
-          </div>
-
-          <div v-else-if="selectedTags.length > 0" class="text-sm text-gray-600">
-            {{ selectedTags.length }} tag{{ selectedTags.length !== 1 ? 's' : '' }} selected - search runs automatically
+            <!-- Selected tags display -->
+            <div class="bg-white p-3 rounded-lg border border-gray-200">
+              <div class="flex flex-wrap items-center gap-2">
+                <template v-for="(tagId, index) in selectedTags" :key="tagId">
+                  <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                    {{ getTagName(tagId) }}
+                  </span>
+                  <span
+                    v-if="index < selectedTags.length - 1"
+                    class="text-sm font-semibold"
+                    :class="matchAllTags ? 'text-blue-600' : 'text-gray-500'"
+                  >
+                    {{ matchAllTags ? 'AND' : 'OR' }}
+                  </span>
+                </template>
+              </div>
+              <div v-if="loading" class="flex items-center gap-2 text-blue-600 mt-2">
+                <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                <span class="text-xs">Searching...</span>
+              </div>
+              <div v-else class="text-xs text-gray-500 mt-2">
+                Search runs automatically
+              </div>
+            </div>
           </div>
         </div>
 
@@ -131,7 +177,7 @@
       <!-- Semantic Search -->
       <div v-if="activeMode === 'semantic'" class="bg-gray-50 p-6 rounded-lg">
         <label class="block text-sm font-medium text-gray-700 mb-2">
-          Semantic Search (Natural Language)
+          Natural Language Search
         </label>
         <div class="space-y-3">
           <textarea
@@ -149,8 +195,30 @@
           </button>
         </div>
         <p class="text-sm text-gray-500 mt-2">
-          Use natural language to search through speeches and promises using AI-powered semantic search
+          AI will analyze your query and automatically select the most relevant tags to search for ministers
         </p>
+
+        <!-- Show selected tags from LLM -->
+        <div v-if="llmSelectedTags.length > 0" class="mt-4 p-4 bg-white rounded-lg border border-blue-200">
+          <div class="text-sm font-medium text-gray-700 mb-2">AI Selected Tags:</div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <template v-for="(tag, index) in llmSelectedTags" :key="tag.id">
+              <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                {{ tag.name }}
+              </span>
+              <span
+                v-if="index < llmSelectedTags.length - 1"
+                class="text-sm font-semibold"
+                :class="llmMatchAll ? 'text-blue-600' : 'text-gray-500'"
+              >
+                {{ llmMatchAll ? 'AND' : 'OR' }}
+              </span>
+            </template>
+          </div>
+          <div v-if="llmReasoning" class="text-xs text-gray-600 italic">
+            {{ llmReasoning }}
+          </div>
+        </div>
       </div>
 
       <!-- Error Message -->
@@ -190,6 +258,9 @@ export default {
 
       // Semantic search
       semanticQuery: '',
+      llmSelectedTags: [],
+      llmMatchAll: false,
+      llmReasoning: '',
 
       // State
       loading: false,
@@ -245,9 +316,22 @@ export default {
         }, 300);
       }
     },
+
+    activeMode() {
+      // Clear LLM selected tags when switching modes
+      this.llmSelectedTags = [];
+      this.llmMatchAll = false;
+      this.llmReasoning = '';
+      this.error = null;
+    },
   },
 
   methods: {
+    getTagName(tagId) {
+      const tag = this.availableTags.find(t => t.id === tagId);
+      return tag ? tag.name : 'Unknown';
+    },
+
     async loadTags() {
       try {
         this.loadingTags = true;
@@ -299,10 +383,23 @@ export default {
       try {
         this.loading = true;
         this.error = null;
-        const response = await searchApi.semantic(this.semanticQuery);
+
+        // Use the new natural language to tags endpoint
+        const response = await searchApi.naturalLanguage(this.semanticQuery);
+
+        // Store the LLM-selected tags info
+        if (response.data.selectedTags) {
+          this.llmSelectedTags = response.data.selectedTags;
+          this.llmMatchAll = response.data.matchAll || false;
+          this.llmReasoning = response.data.reasoning || '';
+        }
+
+        // Emit results
         this.$emit('search-results', response.data);
       } catch (error) {
-        this.error = error.response?.data?.error || 'Semantic search failed';
+        this.error = error.response?.data?.error || 'Natural language search failed';
+        this.llmSelectedTags = [];
+        this.llmReasoning = '';
       } finally {
         this.loading = false;
       }
