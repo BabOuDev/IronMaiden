@@ -281,6 +281,10 @@ async function generateConfidenceChart(allMinisters, xAxisConfig, yAxisConfig, t
     // X axis is categorical, Y axis is confidence
     // Create data points for each minister with both X category and Y confidence
 
+    // Create category name mapping
+    const categories = xAxisConfig.tagIds.map(id => tagsMap.get(id)?.name || 'Unknown');
+    const categoryIndexMap = new Map(xAxisConfig.tagIds.map((id, idx) => [id, idx]));
+
     for (const minister of allMinisters) {
       const ministerTags = minister.tags || [];
       const ministerTagsMap = new Map(
@@ -298,7 +302,7 @@ async function generateConfidenceChart(allMinisters, xAxisConfig, yAxisConfig, t
       let xLabel = null;
       for (const tagId of xAxisConfig.tagIds) {
         if (ministerTagsMap.has(tagId)) {
-          xValue = tagId;
+          xValue = categories[categoryIndexMap.get(tagId)]; // Use category name instead of ID
           xLabel = ministerTagsMap.get(tagId).name;
           break;
         }
@@ -321,9 +325,6 @@ async function generateConfidenceChart(allMinisters, xAxisConfig, yAxisConfig, t
         });
       }
     }
-
-    // Create category-based chart data
-    const categories = xAxisConfig.tagIds.map(id => tagsMap.get(id)?.name || 'Unknown');
 
     const chartData = {
       datasets: [{
