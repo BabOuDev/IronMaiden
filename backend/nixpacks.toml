@@ -1,5 +1,5 @@
 [phases.setup]
-nixPkgs = ["nodejs-24_x"]
+nixPkgs = ["nodejs_22"]
 
 [start]
 cmd = "npm start"
