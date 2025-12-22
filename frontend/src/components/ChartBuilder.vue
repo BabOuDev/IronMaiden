@@ -154,68 +154,59 @@
           <!-- Y Axis -->
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">
-              Y Axis Configuration
+              Y Axis Configuration (Numerical Value)
             </label>
             <div class="space-y-3">
               <div class="flex gap-4">
                 <label class="flex items-center gap-2">
-                  <input type="radio" value="categorical" v-model="yAxisType" />
-                  <span class="text-sm">Multiple Tags (Categorical)</span>
+                  <input type="radio" value="count" v-model="yAxisType" />
+                  <span class="text-sm">Count of Ministers</span>
                 </label>
                 <label class="flex items-center gap-2">
                   <input type="radio" value="confidence" v-model="yAxisType" />
-                  <span class="text-sm">Single Tag (Confidence %)</span>
+                  <span class="text-sm">Confidence % (Select Tag)</span>
                 </label>
               </div>
 
-              <!-- Y Axis Tag Search -->
-              <div class="relative">
-                <input
-                  v-model="yAxisSearchQuery"
-                  type="text"
-                  placeholder="Filter Y axis tags..."
-                  class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                />
-                <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <div v-if="yAxisSearchQuery" class="absolute right-3 top-2.5 text-xs text-gray-500">
-                  {{ filteredYAxisTags.length }} of {{ availableTags.length }}
+              <!-- Confidence Y - Show tag selection only when confidence is selected -->
+              <template v-if="yAxisType === 'confidence'">
+                <!-- Y Axis Tag Search -->
+                <div class="relative">
+                  <input
+                    v-model="yAxisSearchQuery"
+                    type="text"
+                    placeholder="Filter Y axis tags..."
+                    class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  />
+                  <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  <div v-if="yAxisSearchQuery" class="absolute right-3 top-2.5 text-xs text-gray-500">
+                    {{ filteredYAxisTags.length }} of {{ availableTags.length }}
+                  </div>
                 </div>
-              </div>
 
-              <!-- Categorical Y -->
-              <div v-if="yAxisType === 'categorical'" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
-                <label
-                  v-for="tag in filteredYAxisTags"
-                  :key="'y-' + tag.id"
-                  :class="[
-                    'px-3 py-1.5 rounded-full cursor-pointer text-sm border-2',
-                    yAxisTags.includes(tag.id)
-                      ? 'bg-green-600 text-white border-green-600'
-                      : 'bg-white text-gray-700 border-gray-300 hover:border-green-400'
-                  ]"
-                >
-                  <input type="checkbox" :value="tag.id" v-model="yAxisTags" class="hidden" />
-                  {{ tag.name }}
-                </label>
-              </div>
+                <!-- Confidence tag selection -->
+                <div class="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
+                  <label
+                    v-for="tag in filteredYAxisTags"
+                    :key="'y-conf-' + tag.id"
+                    :class="[
+                      'px-3 py-1.5 rounded-full cursor-pointer text-sm border-2',
+                      yAxisTag === tag.id
+                        ? 'bg-green-600 text-white border-green-600'
+                        : 'bg-white text-gray-700 border-gray-300 hover:border-green-400'
+                    ]"
+                  >
+                    <input type="radio" :value="tag.id" v-model="yAxisTag" class="hidden" />
+                    {{ tag.name }}
+                  </label>
+                </div>
+              </template>
 
-              <!-- Confidence Y -->
-              <div v-else class="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
-                <label
-                  v-for="tag in filteredYAxisTags"
-                  :key="'y-conf-' + tag.id"
-                  :class="[
-                    'px-3 py-1.5 rounded-full cursor-pointer text-sm border-2',
-                    yAxisTag === tag.id
-                      ? 'bg-green-600 text-white border-green-600'
-                      : 'bg-white text-gray-700 border-gray-300 hover:border-green-400'
-                  ]"
-                >
-                  <input type="radio" :value="tag.id" v-model="yAxisTag" class="hidden" />
-                  {{ tag.name }}
-                </label>
+              <!-- Count Y - Show explanation -->
+              <div v-else class="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
+                Will show the count of ministers in each X axis category
               </div>
             </div>
           </div>
@@ -326,9 +317,8 @@ export default {
 
       // Axis chart
       xAxisType: 'categorical',
-      yAxisType: 'categorical',
+      yAxisType: 'count',
       xAxisTags: [],
-      yAxisTags: [],
       xAxisTag: null,
       yAxisTag: null,
 
@@ -380,12 +370,16 @@ export default {
       if (this.selectedChartType === 'pie' || this.selectedChartType === 'bar') {
         return this.selectedDistributionTags.length > 0;
       } else if (this.selectedChartType === 'scatter') {
+        // X axis must have valid selection
         const xValid = this.xAxisType === 'categorical'
           ? this.xAxisTags.length > 0
           : this.xAxisTag !== null;
-        const yValid = this.yAxisType === 'categorical'
-          ? this.yAxisTags.length > 0
+
+        // Y axis: count needs no selection, confidence needs a tag
+        const yValid = this.yAxisType === 'count'
+          ? true
           : this.yAxisTag !== null;
+
         return xValid && yValid;
       }
       return false;
@@ -479,83 +473,16 @@ export default {
 
       const yAxisConfig = {
         type: this.yAxisType,
-        ...(this.yAxisType === 'categorical' ? { tagIds: this.yAxisTags } : { tagId: this.yAxisTag }),
+        ...(this.yAxisType === 'confidence' ? { tagId: this.yAxisTag } : {}),
       };
 
       const response = await chartsApi.getAxis(xAxisConfig, yAxisConfig);
-      const dataPoints = response.data.data;
+      const chartData = response.data;
 
-      // Convert data for scatter chart
-      const scatterData = dataPoints.map(point => ({
-        x: point.x,
-        y: point.y,
-        ministerName: point.ministerName,
-        xLabel: point.xLabel,
-        yLabel: point.yLabel,
-      }));
-
-      this.chartData = {
-        datasets: [{
-          label: 'Ministers',
-          data: scatterData,
-          backgroundColor: 'rgba(59, 130, 246, 0.6)',
-          borderColor: 'rgb(59, 130, 246)',
-          borderWidth: 2,
-          pointRadius: 6,
-          pointHoverRadius: 8,
-        }],
-      };
-
-      this.chartOptions = {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            display: false,
-          },
-          tooltip: {
-            callbacks: {
-              label: (context) => {
-                const point = context.raw;
-                return [
-                  `Minister: ${point.ministerName}`,
-                  `X: ${point.xLabel}`,
-                  `Y: ${point.yLabel}`,
-                ];
-              },
-            },
-          },
-        },
-        scales: {
-          x: {
-            title: {
-              display: true,
-              text: this.getAxisLabel(xAxisConfig),
-            },
-          },
-          y: {
-            title: {
-              display: true,
-              text: this.getAxisLabel(yAxisConfig),
-            },
-          },
-        },
-      };
-
-      this.chartInfo = `${dataPoints.length} ministers plotted`;
-    },
-
-    getAxisLabel(axisConfig) {
-      if (axisConfig.type === 'categorical') {
-        const tagNames = this.availableTags
-          .filter(t => axisConfig.tagIds.includes(t.id))
-          .map(t => t.name)
-          .join(', ');
-        return tagNames;
-      } else {
-        const tag = this.availableTags.find(t => t.id === axisConfig.tagId);
-        return tag ? `${tag.name} (Confidence %)` : 'Confidence %';
-      }
+      // Backend returns chart-ready data
+      this.chartData = chartData.data;
+      this.chartOptions = chartData.options;
+      this.chartInfo = chartData.info || null;
     },
 
     generateColors(count) {
