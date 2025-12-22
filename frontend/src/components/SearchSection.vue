@@ -76,6 +76,23 @@
             </div>
           </div>
 
+          <!-- Select All / Unselect All buttons -->
+          <div v-if="filteredTags.length > 0" class="flex gap-2">
+            <button
+              @click="selectAllTags"
+              class="px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
+            >
+              Select All {{ tagSearchQuery ? 'Filtered' : '' }}
+            </button>
+            <button
+              @click="unselectAllTags"
+              :disabled="selectedTags.length === 0"
+              class="px-3 py-1.5 text-sm font-medium text-gray-600 hover:text-gray-700 hover:bg-gray-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Unselect All
+            </button>
+          </div>
+
           <!-- Tags list -->
           <div class="flex flex-wrap gap-2 max-h-64 overflow-y-auto">
             <label
@@ -332,6 +349,18 @@ export default {
     getTagName(tagId) {
       const tag = this.availableTags.find(t => t.id === tagId);
       return tag ? tag.name : 'Unknown';
+    },
+
+    selectAllTags() {
+      // Select all visible/filtered tags
+      const filteredTagIds = this.filteredTags.map(tag => tag.id);
+      // Merge with existing selections to avoid duplicates
+      this.selectedTags = [...new Set([...this.selectedTags, ...filteredTagIds])];
+    },
+
+    unselectAllTags() {
+      // Clear all selected tags
+      this.selectedTags = [];
     },
 
     async loadTags() {
