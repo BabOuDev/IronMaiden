@@ -3,6 +3,9 @@
 
 import * as db from './databaseService.js';
 import * as embeddingService from './embeddingService.js';
+import openai from '../config/openai.js';
+
+const GPT_MODEL = 'gpt-4o-mini';
 
 /**
  * Search ministers by name (autocomplete style)
@@ -80,6 +83,104 @@ export async function semanticSearch(query, threshold = 0.65, limit = 20) {
 }
 
 /**
+ * Convert natural language query to tag-based search
+ * Uses LLM to select the most relevant tags based on the query
+ */
+export async function naturalLanguageToTags(query, matchAll = false) {
+  try {
+    if (!query || query.trim().length === 0) {
+      throw new Error('Search query is required');
+    }
+
+    if (!openai) {
+      throw new Error('OpenAI client not configured');
+    }
+
+    // Get all available tags
+    const tags = await db.getAllTags();
+
+    if (tags.length === 0) {
+      throw new Error('No tags available in the system');
+    }
+
+    // Prepare tags for LLM
+    const tagsContext = tags.map(tag => ({
+      id: tag.id,
+      name: tag.name,
+      description: tag.description || 'No description'
+    }));
+
+    const prompt = `You are a political search assistant. A user wants to search for ministers using this natural language query:
+
+"${query}"
+
+Here are all available political tags in our system:
+${JSON.stringify(tagsContext, null, 2)}
+
+Based on the user's query, select the most relevant tag IDs that would help find the ministers they're looking for. Consider the tag names and descriptions carefully.
+
+Also determine if the user wants to match ALL tags (AND logic) or ANY tags (OR logic):
+- Use AND if the query suggests multiple requirements must be met simultaneously (e.g., "climate activists who support healthcare")
+- Use OR if the query is more exploratory or lists alternatives (e.g., "ministers interested in climate or environment")
+
+Respond in JSON format:
+{
+  "selectedTagIds": [array of relevant tag IDs],
+  "matchAll": true/false,
+  "reasoning": "Brief explanation of your tag selection and logic choice"
+}
+
+Select between 1-5 of the most relevant tags. If no tags are relevant, return an empty array.`;
+
+    const response = await openai.chat.completions.create({
+      model: GPT_MODEL,
+      messages: [
+        {
+          role: 'system',
+          content: 'You are a helpful search assistant that converts natural language queries into tag-based searches for political figures.'
+        },
+        { role: 'user', content: prompt },
+      ],
+      response_format: { type: 'json_object' },
+      temperature: 0.3,
+    });
+
+    const result = JSON.parse(response.choices[0].message.content);
+
+    if (!result.selectedTagIds || result.selectedTagIds.length === 0) {
+      return {
+        success: false,
+        message: 'No relevant tags found for your query',
+        query,
+        reasoning: result.reasoning,
+        selectedTags: [],
+        ministers: [],
+        count: 0,
+      };
+    }
+
+    // Perform tag search with selected tags
+    const ministers = await db.getMinistersByTags(result.selectedTagIds, result.matchAll);
+
+    // Get full tag information for the selected tags
+    const selectedTags = tags.filter(tag => result.selectedTagIds.includes(tag.id));
+
+    return {
+      success: true,
+      count: ministers.length,
+      ministers,
+      searchType: 'natural-language-to-tags',
+      query,
+      selectedTags,
+      matchAll: result.matchAll,
+      reasoning: result.reasoning,
+    };
+  } catch (error) {
+    throw new Error(`Natural language to tags search failed: ${error.message}`);
+  }
+}
+
+/**
  * Advanced search with multiple filters
  */
 export async function advancedSearch(filters) {
@@ -137,5 +238,6 @@ export default {
   searchByName,
   searchByTags,
   semanticSearch,
+  naturalLanguageToTags,
   advancedSearch,
 };

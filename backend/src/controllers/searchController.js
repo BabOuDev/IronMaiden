@@ -63,3 +63,22 @@ export const semanticSearch = async (req, res, next) => {
     next(error);
   }
 };
+
+export const naturalLanguageToTags = async (req, res, next) => {
+  try {
+    const { query } = req.body;
+
+    if (!query || query.trim().length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Search query is required',
+      });
+    }
+
+    const result = await searchService.naturalLanguageToTags(query);
+
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+};

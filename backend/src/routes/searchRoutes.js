@@ -12,4 +12,7 @@ router.post('/names', searchController.searchByName);
 // POST /api/search/semantic - Semantic search using LLM
 router.post('/semantic', searchController.semanticSearch);
 
+// POST /api/search/natural-language - Convert natural language query to tag-based search
+router.post('/natural-language', searchController.naturalLanguageToTags);
+
 export default router;
