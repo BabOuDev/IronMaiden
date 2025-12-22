@@ -28,13 +28,31 @@
       <!-- Configuration based on chart type -->
       <div class="bg-gray-50 p-6 rounded-lg mb-6">
         <!-- Pie/Bar Chart Configuration -->
-        <div v-if="selectedChartType === 'pie' || selectedChartType === 'bar'">
-          <label class="block text-sm font-medium text-gray-700 mb-3">
+        <div v-if="selectedChartType === 'pie' || selectedChartType === 'bar'" class="space-y-4">
+          <label class="block text-sm font-medium text-gray-700">
             Select Tags to Compare
           </label>
-          <div class="flex flex-wrap gap-2 mb-4">
+
+          <!-- Tag filter input -->
+          <div class="relative">
+            <input
+              v-model="tagSearchQuery"
+              type="text"
+              placeholder="Filter tags by name..."
+              class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+            <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <div v-if="tagSearchQuery" class="absolute right-3 top-2.5 text-xs text-gray-500">
+              {{ filteredTags.length }} of {{ availableTags.length }}
+            </div>
+          </div>
+
+          <!-- Tags list with scroll -->
+          <div class="flex flex-wrap gap-2 max-h-64 overflow-y-auto">
             <label
-              v-for="tag in availableTags"
+              v-for="tag in filteredTags"
               :key="tag.id"
               :class="[
                 'px-4 py-2 rounded-full cursor-pointer transition-all border-2',
@@ -52,6 +70,11 @@
               {{ tag.name }}
             </label>
           </div>
+
+          <div v-if="filteredTags.length === 0" class="text-gray-500 text-center py-4">
+            No tags match "{{ tagSearchQuery }}"
+          </div>
+
           <p class="text-sm text-gray-600">
             Select tags to see the distribution of ministers across each tag
           </p>
@@ -77,9 +100,9 @@
               </div>
 
               <!-- Categorical X -->
-              <div v-if="xAxisType === 'categorical'" class="flex flex-wrap gap-2">
+              <div v-if="xAxisType === 'categorical'" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
                 <label
-                  v-for="tag in availableTags"
+                  v-for="tag in filteredTags"
                   :key="'x-' + tag.id"
                   :class="[
                     'px-3 py-1.5 rounded-full cursor-pointer text-sm border-2',
@@ -94,9 +117,9 @@
               </div>
 
               <!-- Confidence X -->
-              <div v-else class="flex flex-wrap gap-2">
+              <div v-else class="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
                 <label
-                  v-for="tag in availableTags"
+                  v-for="tag in filteredTags"
                   :key="'x-conf-' + tag.id"
                   :class="[
                     'px-3 py-1.5 rounded-full cursor-pointer text-sm border-2',
@@ -130,9 +153,9 @@
               </div>
 
               <!-- Categorical Y -->
-              <div v-if="yAxisType === 'categorical'" class="flex flex-wrap gap-2">
+              <div v-if="yAxisType === 'categorical'" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
                 <label
-                  v-for="tag in availableTags"
+                  v-for="tag in filteredTags"
                   :key="'y-' + tag.id"
                   :class="[
                     'px-3 py-1.5 rounded-full cursor-pointer text-sm border-2',
@@ -147,9 +170,9 @@
               </div>
 
               <!-- Confidence Y -->
-              <div v-else class="flex flex-wrap gap-2">
+              <div v-else class="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
                 <label
-                  v-for="tag in availableTags"
+                  v-for="tag in filteredTags"
                   :key="'y-conf-' + tag.id"
                   :class="[
                     'px-3 py-1.5 rounded-full cursor-pointer text-sm border-2',
@@ -260,6 +283,7 @@ export default {
       ],
       selectedChartType: 'pie',
       availableTags: [],
+      tagSearchQuery: '',
       loading: false,
       error: null,
 
@@ -282,6 +306,18 @@ export default {
   },
 
   computed: {
+    filteredTags() {
+      if (!this.tagSearchQuery.trim()) {
+        return this.availableTags;
+      }
+
+      const query = this.tagSearchQuery.toLowerCase();
+      return this.availableTags.filter(tag =>
+        tag.name.toLowerCase().includes(query) ||
+        (tag.description && tag.description.toLowerCase().includes(query))
+      );
+    },
+
     canGenerate() {
       if (this.selectedChartType === 'pie' || this.selectedChartType === 'bar') {
         return this.selectedDistributionTags.length > 0;
