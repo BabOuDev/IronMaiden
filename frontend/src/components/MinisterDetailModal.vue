@@ -36,37 +36,6 @@
             </div>
           </div>
 
-          <!-- Tags -->
-          <div v-if="hasTags">
-            <h3 class="text-lg font-semibold mb-3">Political Positions & Tags</h3>
-            <div class="space-y-2">
-              <div
-                v-for="tag in minister.tags"
-                :key="tag.tag_id"
-                class="bg-blue-50 border border-blue-200 rounded-lg p-3"
-              >
-                <div class="flex items-start justify-between">
-                  <div class="flex-1">
-                    <div class="flex items-center gap-2">
-                      <span class="font-semibold text-blue-900">
-                        {{ tag.tags?.name || tag.name }}
-                      </span>
-                      <span v-if="tag.confidence_score" class="px-2 py-0.5 bg-blue-200 text-blue-800 rounded text-xs font-medium">
-                        {{ (tag.confidence_score * 100).toFixed(0) }}% confidence
-                      </span>
-                    </div>
-                    <p v-if="tag.tags?.description" class="text-sm text-gray-600 mt-1">
-                      {{ tag.tags.description }}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="mt-2 text-xs text-gray-500">
-              Showing {{ minister.tags.length }} tag{{ minister.tags.length !== 1 ? 's' : '' }}
-            </div>
-          </div>
-
           <!-- Speeches -->
           <div v-if="hasSpeeches">
             <h3 class="text-lg font-semibold mb-3">Maiden Speech{{ minister.speeches.length > 1 ? 'es' : '' }}</h3>
@@ -151,6 +120,27 @@
           <!-- No Speeches -->
           <div v-else class="text-center py-8 text-gray-500">
             <p>No speeches available for this minister.</p>
+          </div>
+
+          <!-- Tags -->
+          <div v-if="hasTags" class="border-t border-gray-200 pt-6">
+            <h3 class="text-lg font-semibold mb-3">Political Positions & Tags</h3>
+            <div class="flex flex-wrap gap-2">
+              <span
+                v-for="tag in minister.tags"
+                :key="tag.tag_id"
+                class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-800 rounded-full text-sm font-medium"
+                :title="tag.tags?.description"
+              >
+                {{ tag.tags?.name || tag.name }}
+                <span v-if="tag.confidence_score" class="text-xs opacity-75">
+                  {{ (tag.confidence_score * 100).toFixed(0) }}%
+                </span>
+              </span>
+            </div>
+            <div class="mt-3 text-xs text-gray-500">
+              {{ minister.tags.length }} tag{{ minister.tags.length !== 1 ? 's' : '' }} assigned
+            </div>
           </div>
         </div>
 
