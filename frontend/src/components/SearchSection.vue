@@ -354,8 +354,12 @@ export default {
     selectAllTags() {
       // Select all visible/filtered tags
       const filteredTagIds = this.filteredTags.map(tag => tag.id);
-      // Merge with existing selections to avoid duplicates
-      this.selectedTags = [...new Set([...this.selectedTags, ...filteredTagIds])];
+      console.log('Select All clicked:');
+      console.log('- Total available tags:', this.availableTags.length);
+      console.log('- Filtered/visible tags:', this.filteredTags.length);
+      console.log('- Tags to be added:', filteredTagIds.length);
+      // Only select the filtered tags (replace existing selection)
+      this.selectedTags = [...filteredTagIds];
     },
 
     unselectAllTags() {
