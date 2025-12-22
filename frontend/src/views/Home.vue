@@ -6,6 +6,9 @@
     <!-- Search Section -->
     <SearchSection @search-results="handleSearchResults" />
 
+    <!-- Chart Builder Section -->
+    <ChartBuilder />
+
     <!-- Results Section -->
     <ResultsSection
       v-if="searchResults"
@@ -42,6 +45,7 @@
 <script>
 import HeroSection from '../components/HeroSection.vue';
 import SearchSection from '../components/SearchSection.vue';
+import ChartBuilder from '../components/ChartBuilder.vue';
 import PendingTasksSection from '../components/PendingTasksSection.vue';
 import ResultsSection from '../components/ResultsSection.vue';
 import AddPersonSection from '../components/AddPersonSection.vue';
@@ -53,6 +57,7 @@ export default {
   components: {
     HeroSection,
     SearchSection,
+    ChartBuilder,
     PendingTasksSection,
     ResultsSection,
     AddPersonSection,

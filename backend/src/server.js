@@ -10,6 +10,7 @@ import ministerRoutes from './routes/ministerRoutes.js';
 import tagRoutes from './routes/tagRoutes.js';
 import searchRoutes from './routes/searchRoutes.js';
 import jobRoutes from './routes/jobRoutes.js';
+import chartRoutes from './routes/chartRoutes.js';
 
 // Start research worker (auto-starts when imported)
 import './jobs/researchWorker.js';
@@ -43,6 +44,7 @@ app.use('/api/ministers', ministerRoutes);
 app.use('/api/tags', tagRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/jobs', jobRoutes);
+app.use('/api/charts', chartRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

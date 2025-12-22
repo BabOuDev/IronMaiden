@@ -40,6 +40,12 @@ export const searchApi = {
   naturalLanguage: (query) => apiClient.post('/search/natural-language', { query }),
 };
 
+// Charts API
+export const chartsApi = {
+  getDistribution: (tagIds) => apiClient.post('/charts/distribution', { tagIds }),
+  getAxis: (xAxis, yAxis) => apiClient.post('/charts/axis', { xAxis, yAxis }),
+};
+
 // Jobs API
 export const jobsApi = {
   // Create research job(s)
