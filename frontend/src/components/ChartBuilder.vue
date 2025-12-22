@@ -99,10 +99,26 @@
                 </label>
               </div>
 
+              <!-- X Axis Tag Search -->
+              <div class="relative">
+                <input
+                  v-model="xAxisSearchQuery"
+                  type="text"
+                  placeholder="Filter X axis tags..."
+                  class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+                <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <div v-if="xAxisSearchQuery" class="absolute right-3 top-2.5 text-xs text-gray-500">
+                  {{ filteredXAxisTags.length }} of {{ availableTags.length }}
+                </div>
+              </div>
+
               <!-- Categorical X -->
               <div v-if="xAxisType === 'categorical'" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
                 <label
-                  v-for="tag in filteredTags"
+                  v-for="tag in filteredXAxisTags"
                   :key="'x-' + tag.id"
                   :class="[
                     'px-3 py-1.5 rounded-full cursor-pointer text-sm border-2',
@@ -119,7 +135,7 @@
               <!-- Confidence X -->
               <div v-else class="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
                 <label
-                  v-for="tag in filteredTags"
+                  v-for="tag in filteredXAxisTags"
                   :key="'x-conf-' + tag.id"
                   :class="[
                     'px-3 py-1.5 rounded-full cursor-pointer text-sm border-2',
@@ -152,10 +168,26 @@
                 </label>
               </div>
 
+              <!-- Y Axis Tag Search -->
+              <div class="relative">
+                <input
+                  v-model="yAxisSearchQuery"
+                  type="text"
+                  placeholder="Filter Y axis tags..."
+                  class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                />
+                <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <div v-if="yAxisSearchQuery" class="absolute right-3 top-2.5 text-xs text-gray-500">
+                  {{ filteredYAxisTags.length }} of {{ availableTags.length }}
+                </div>
+              </div>
+
               <!-- Categorical Y -->
               <div v-if="yAxisType === 'categorical'" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
                 <label
-                  v-for="tag in filteredTags"
+                  v-for="tag in filteredYAxisTags"
                   :key="'y-' + tag.id"
                   :class="[
                     'px-3 py-1.5 rounded-full cursor-pointer text-sm border-2',
@@ -172,7 +204,7 @@
               <!-- Confidence Y -->
               <div v-else class="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
                 <label
-                  v-for="tag in filteredTags"
+                  v-for="tag in filteredYAxisTags"
                   :key="'y-conf-' + tag.id"
                   :class="[
                     'px-3 py-1.5 rounded-full cursor-pointer text-sm border-2',
@@ -284,6 +316,8 @@ export default {
       selectedChartType: 'pie',
       availableTags: [],
       tagSearchQuery: '',
+      xAxisSearchQuery: '',
+      yAxisSearchQuery: '',
       loading: false,
       error: null,
 
@@ -312,6 +346,30 @@ export default {
       }
 
       const query = this.tagSearchQuery.toLowerCase();
+      return this.availableTags.filter(tag =>
+        tag.name.toLowerCase().includes(query) ||
+        (tag.description && tag.description.toLowerCase().includes(query))
+      );
+    },
+
+    filteredXAxisTags() {
+      if (!this.xAxisSearchQuery.trim()) {
+        return this.availableTags;
+      }
+
+      const query = this.xAxisSearchQuery.toLowerCase();
+      return this.availableTags.filter(tag =>
+        tag.name.toLowerCase().includes(query) ||
+        (tag.description && tag.description.toLowerCase().includes(query))
+      );
+    },
+
+    filteredYAxisTags() {
+      if (!this.yAxisSearchQuery.trim()) {
+        return this.availableTags;
+      }
+
+      const query = this.yAxisSearchQuery.toLowerCase();
       return this.availableTags.filter(tag =>
         tag.name.toLowerCase().includes(query) ||
         (tag.description && tag.description.toLowerCase().includes(query))
