@@ -110,36 +110,38 @@
           <div v-if="selectedTags.length > 0" class="space-y-3">
             <div class="flex items-center gap-3">
               <span class="text-sm font-medium text-gray-700">Match:</span>
-              <button
-                @click="matchAllTags = !matchAllTags"
-                :class="[
-                  'relative inline-flex items-center h-8 w-16 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2',
-                  matchAllTags ? 'bg-blue-600' : 'bg-gray-400'
-                ]"
-              >
+              <div class="flex items-center gap-2">
                 <span
                   :class="[
-                    'inline-block h-6 w-6 rounded-full bg-white shadow-lg transform transition-transform',
-                    matchAllTags ? 'translate-x-9' : 'translate-x-1'
-                  ]"
-                ></span>
-                <span
-                  :class="[
-                    'absolute left-2 text-xs font-medium',
-                    !matchAllTags ? 'text-white' : 'text-gray-400'
+                    'text-sm font-medium transition-colors',
+                    !matchAllTags ? 'text-gray-900' : 'text-gray-400'
                   ]"
                 >
                   OR
                 </span>
+                <button
+                  @click="matchAllTags = !matchAllTags"
+                  :class="[
+                    'relative inline-flex items-center h-7 w-12 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2',
+                    matchAllTags ? 'bg-blue-600' : 'bg-gray-400'
+                  ]"
+                >
+                  <span
+                    :class="[
+                      'inline-block h-5 w-5 rounded-full bg-white shadow-lg transform transition-transform',
+                      matchAllTags ? 'translate-x-6' : 'translate-x-1'
+                    ]"
+                  ></span>
+                </button>
                 <span
                   :class="[
-                    'absolute right-2 text-xs font-medium',
-                    matchAllTags ? 'text-white' : 'text-gray-400'
+                    'text-sm font-medium transition-colors',
+                    matchAllTags ? 'text-gray-900' : 'text-gray-400'
                   ]"
                 >
                   AND
                 </span>
-              </button>
+              </div>
             </div>
 
             <!-- Selected tags display -->
