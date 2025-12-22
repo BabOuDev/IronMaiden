@@ -256,10 +256,10 @@ export default {
 
   data() {
     return {
-      activeMode: 'name',
+      activeMode: 'tags',
       searchModes: [
-        { id: 'name', label: 'By Name', icon: '👤' },
         { id: 'tags', label: 'By Tags', icon: '🏷️' },
+        { id: 'name', label: 'By Name', icon: '👤' },
         { id: 'semantic', label: 'Natural Language', icon: '🤖' },
       ],
 
